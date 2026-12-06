@@ -1,0 +1,8 @@
+[package]
+name = "trie-unsafe"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+fxhash = "0.2.1"
+mimalloc = "0.1.52"
