@@ -129,6 +129,22 @@ impl Trie {
 
         words
     }
+
+    pub fn shrink(&mut self) {
+        self.nodes.shrink_to_fit();
+        let mut stack = vec![];
+        self.nodes.iter_mut().for_each(|(_, node)| {
+            stack.push(node);
+        });
+
+        while let Some(node) = stack.pop() {
+            node.childrens.shrink_to_fit();
+
+            node.childrens.iter_mut().for_each(|(_, node)| {
+                stack.push(node);
+            })
+        }
+    }
 }
 
 mod tests {

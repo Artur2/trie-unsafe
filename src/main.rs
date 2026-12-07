@@ -1,14 +1,15 @@
 use crate::trie::Trie;
 use clap::Parser;
-use mimalloc::MiMalloc;
 use std::fs::File;
 use std::{fs, io::BufRead, io::BufReader, io::stdin, time::Instant};
+use tikv_jemallocator::Jemalloc;
 
 pub mod node;
 pub mod trie;
 
+#[cfg(not(target_env = "msvc"))]
 #[global_allocator]
-static GLOBAL: MiMalloc = MiMalloc;
+static GLOBAL: Jemalloc = Jemalloc;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
@@ -83,6 +84,8 @@ fn main() {
         println!("Elapsed time of building trie: {:?}", elapsed_of_load);
         println!("Count of words: {}", count_of_words);
     }
+    
+    trie.shrink();
 
     if args.interactive_search {
         println!("Interactive search is on");
