@@ -101,6 +101,7 @@ impl Trie {
         while let Some(stacked_node) = stack.pop() {
             if stacked_node.is_end_of_word {
                 node_pointers.push(stacked_node as *const Node);
+                // Собрали достаточное количество слов
                 if node_pointers.len() == amount {
                     stack.clear();
                     break;
