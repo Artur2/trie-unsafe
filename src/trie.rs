@@ -78,7 +78,7 @@ impl Trie {
         true
     }
 
-    pub fn harvest_words(&self, word: &str) -> Vec<String> {
+    pub fn harvest_words(&self, word: &str, amount: usize) -> Vec<String> {
         let mut chars = word.chars();
         let Some(first_char) = chars.next() else {
             return vec![];
@@ -101,6 +101,10 @@ impl Trie {
         while let Some(stacked_node) = stack.pop() {
             if stacked_node.is_end_of_word {
                 node_pointers.push(stacked_node as *const Node);
+                if node_pointers.len() == amount {
+                    stack.clear();
+                    break;
+                }
             }
 
             for child in stacked_node.childrens.values() {
@@ -175,7 +179,7 @@ mod tests {
         trie.insert("hellokitty");
         trie.insert("hellgate");
 
-        let words = trie.harvest_words("hell");
+        let words = trie.harvest_words("hell", 10);
         assert_eq!(words.len(), 3);
     }
 
@@ -188,7 +192,7 @@ mod tests {
         trie.insert("hellokitty");
         trie.insert("hellgate");
 
-        let words = trie.harvest_words("hellgate");
+        let words = trie.harvest_words("hellgate", 1);
         assert_eq!(words.len(), 1);
         assert_eq!(words[0], "hellgate");
     }
