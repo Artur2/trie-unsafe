@@ -26,7 +26,7 @@ impl Trie {
 
         if !self.nodes.contains_key(&first_char) {
             self.nodes
-                .insert(first_char, Node::new(first_char, false, None));
+                .insert(first_char, Node::new(first_char, None));
         }
 
         let mut node = self.nodes.get_mut(&first_char).unwrap().as_mut();
@@ -43,7 +43,7 @@ impl Trie {
                 } else {
                     None
                 };
-                node.add_child(c, i == last_index, word_length);
+                node.add_child(c, word_length);
                 node = node.get_child_mut(c).unwrap()
             }
         }
@@ -99,7 +99,7 @@ impl Trie {
         let mut stack: Vec<&Node> = vec![node];
 
         while let Some(stacked_node) = stack.pop() {
-            if stacked_node.is_end_of_word {
+            if stacked_node.word_length.is_some() {
                 node_pointers.push(stacked_node as *const Node);
                 // Собрали достаточное количество слов
                 if node_pointers.len() == amount {
