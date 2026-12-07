@@ -61,13 +61,13 @@ impl Trie {
             return false;
         }
 
-        let mut node = self.nodes.get(&first_char).unwrap();
+        let mut node = self.nodes.get(&first_char).unwrap().as_ref();
         for (i, c) in word.char_indices() {
             if i == 0 {
                 continue;
             }
 
-            let node_option = node.childrens.get(&c);
+            let node_option = node.get_child(c);
             if node_option.is_none() {
                 return false;
             }
@@ -89,8 +89,8 @@ impl Trie {
         };
 
         for c in chars {
-            match node.childrens.get(&c) {
-                Some(next_node) => node = next_node.as_ref(),
+            match node.get_child(c) {
+                Some(next_node) => node = next_node,
                 None => return vec![],
             }
         }
@@ -108,8 +108,11 @@ impl Trie {
                 }
             }
 
-            for child in stacked_node.childrens.values() {
-                stack.push(child.as_ref());
+            if let Some(childrens) = &stacked_node.childrens {
+                let values = childrens.values();
+                for child in values {
+                    stack.push(child.as_ref());
+                }
             }
         }
 
@@ -139,11 +142,13 @@ impl Trie {
         });
 
         while let Some(node) = stack.pop() {
-            node.childrens.shrink_to_fit();
+            if let Some(childrens) = &mut node.childrens {
+                childrens.shrink_to_fit();
 
-            node.childrens.iter_mut().for_each(|(_, node)| {
-                stack.push(node);
-            })
+                childrens.iter_mut().for_each(|(_, node)| {
+                    stack.push(node);
+                })
+            }
         }
     }
 }

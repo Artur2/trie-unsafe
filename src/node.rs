@@ -4,7 +4,7 @@ use std::ptr;
 pub struct Node {
     pub char: char,
     pub parent: *const Node,
-    pub childrens: FxHashMap<char, Box<Node>>,
+    pub childrens: Option<FxHashMap<char, Box<Node>>>,
     pub is_end_of_word: bool,
     pub word_length: Option<usize>,
 }
@@ -14,7 +14,7 @@ impl Node {
         Box::new(Node {
             char,
             parent: ptr::null(),
-            childrens: FxHashMap::default(),
+            childrens: None,
             is_end_of_word,
             word_length,
         })
@@ -23,11 +23,20 @@ impl Node {
     pub fn add_child(&mut self, char: char, is_end_of_word: bool, word_length: Option<usize>) {
         let mut new_node = Node::new(char, is_end_of_word, word_length);
         new_node.parent = self as *const Node;
-        self.childrens.insert(char, new_node);
+        if self.childrens.is_none() {
+            self.childrens = Some(FxHashMap::default());
+            self.childrens.as_mut().unwrap().insert(char, new_node);
+        } else {
+            self.childrens.as_mut().unwrap().insert(char, new_node);
+        }
     }
 
     pub fn has_child(&self, char: char) -> bool {
-        self.childrens.contains_key(&char)
+        if let Some(childrens) = self.childrens.as_ref() {
+            return childrens.contains_key(&char);
+        }
+
+        false
     }
 
     pub fn has_parent(&self) -> bool {
@@ -35,11 +44,23 @@ impl Node {
     }
 
     pub fn get_child(&self, char: char) -> Option<&Node> {
-        self.childrens.get(&char).map(|b| b.as_ref())
+        if let Some(childrens) = self.childrens.as_ref()
+            && childrens.contains_key(&char)
+        {
+            return Some(childrens.get(&char).unwrap().as_ref());
+        }
+
+        None
     }
 
     pub fn get_child_mut(&mut self, char: char) -> Option<&mut Node> {
-        self.childrens.get_mut(&char).map(|b| b.as_mut())
+        if let Some(childrens) = self.childrens.as_mut()
+            && childrens.contains_key(&char)
+        {
+            return Some(childrens.get_mut(&char).unwrap());
+        }
+
+        None
     }
 }
 
